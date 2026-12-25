@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Merry Christmas!</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at center, #123b2b, #02070b 80%);
+    color: white;
+    font-family: monospace;
+    text-align: center;
+    overflow-x: hidden;
+}
+
+#stars, #snow {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+#stars { z-index: 0; }
+#snow { z-index: 2; }
+
+.container {
+    position: relative;
+    z-index: 1;
+    padding: 30px 8px;
+}
+
+h1 {
+    color: #ffe58a;
+    font-size: clamp(25px, 7vw, 38px);
+    text-shadow: 0 0 20px gold;
+    margin-bottom: 5px;
+}
+
+.subtitle {
+    color: #d5e4d8;
+    font-size: 11px;
+    letter-spacing: 3px;
+}
+
+.tree-area {
+    width: 100%;
+    overflow: hidden;
+    margin: 20px auto;
+}
+
+#tree {
+    display: inline-block;
+    font-size: clamp(6px, 1.75vw, 10px);
+    line-height: 1;
+    font-weight: bold;
+    white-space: pre;
+    text-align: left;
+    text-shadow: 0 0 6px currentColor;
+}
+
+.star {
+    
+    color: #ffe36c;
+    animation: glow 1s infinite alternate;
+}
+
+.tree-top {
+   
+    color: #e8c94c;
+}
+
+@keyframes glow {
+    from { text-shadow: 0 0 5px gold; }
+    to { text-shadow: 0 0 25px gold; }
+}
+
+.greeting {
+    color: #ffe17a;
+    font-size: clamp(13px, 4vw, 19px);
+    letter-spacing: 2px;
+    margin: 15px 0;
+    text-shadow: 0 0 15px gold;
+}
+
+.message {
+    font-family: Arial, sans-serif;
+    color: #e3e9e3;
+    font-size: 13px;
+    line-height: 1.8;
+    max-width: 340px;
+    margin: 15px auto;
+}
+
+.footer {
+    color: #85988b;
+    font-size: 10px;
+    margin-top: 25px;
+}
+
+.snowflake {
+    position: absolute;
+    top: -20px;
+    color: white;
+    animation: fall linear infinite;
+}
+
+@keyframes fall {
+    to { transform: translateY(110vh); }
+}
+
+.music-hint {
+    color: #e5d69b;
+    font-size: 11px;
+    letter-spacing: 1px;
+    margin-top: 10px;
+    animation: glow 1.5s infinite alternate;
+}
+
+@media screen and (max-width: 600px) {
+
+    .container {
+        width: 100%;
+        max-width: 100%;
+        padding: 15px 10px;
+        overflow: hidden;
+    }
+
+    .tree-area {
+        width: 100%;
+        max-width: 100%;
+        display: flex;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    #tree {
+        font-size: 9px;
+        line-height: 1;
+        max-width: 100%;
+        white-space: pre;
+    }
+
+    h1 {
+        font-size: 28px;
+    }
+
+    .greeting {
+        font-size: 16px;
+        letter-spacing: 2px;
+    }
+
+    .message {
+        font-size: 13px;
+        padding: 0 10px;
+        line-height: 1.6;
+    }
+
+    .music-hint {
+        font-size: 11px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="stars"></canvas>
+<div id="snow"></div>
+
+<div class="container">
+
+<p style="color:#e5c96e;letter-spacing:4px;font-size:10px">
+✦ A LITTLE CHRISTMAS MAGIC FOR U ✦
+</p>
+
+<p class="music-hint">
+    tap anywhere to play music!
+</p>
+
+<h1>MERRY CHRISTMAS</h1>
+
+<div class="tree-area">
+<pre id="tree"></pre>
+</div>
+
+<div class="greeting" id="greeting"></div>
+
+<p class="message">
+may your Christmas be filled with
+love, happiness, joy, laughter and peace 🎅🎄
+</p>
+
+
+</div>
+
+<!-- MUSIK NATAL -->
+<audio id="music" autoplay preload="aut0">
+    <source src="christmas.mp3.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+
+// ========================
+// GANTI NAMA DI SINI
+// ========================
+
+const recipient = "Ijatt";
+
+document.getElementById("greeting").textContent =
+    "MERRY CHRISTMAS, " + recipient.toUpperCase() + "!";
+
+
+// ========================
+// POHON NATAL ASCII
+// ========================
+
+const tree = document.getElementById("tree");
+
+const green = [
+    "#00b94f",
+    "#16d65b",
+    "#168d45",
+    "#35d66c",
+    "#0caa55",
+    "#75df75"
+];
+
+const decorations = [
+    "#ff424b",
+    "#ffe05c",
+    "#48a9ff",
+    "#ff9b40"
+];
+
+function makeTree() {
+
+    let html = "";
+
+    html += '<span class="star">' + " ".repeat(27) + '★</span>' + String.fromCharCode(10);
+
+html += '<span class="tree-top">' + " ".repeat(26) + '/#&#92;</span>' + String.fromCharCode(10);
+    for (let row = 0; row < 26; row++) {
+
+        let line = "";
+        let width = 3 + row * 2;
+        let spaces = Math.floor((55 - width) / 2);
+
+        line += " ".repeat(spaces);
+
+        for (let col = 0; col < width; col++) {
+
+            let symbol = ["#", "%", "&", "X", "*", "+", "V", "O"][
+                Math.floor(Math.random() * 8)
+            ];
+
+            let color = green[
+                Math.floor(Math.random() * green.length)
+            ];
+
+            let random = Math.random();
+
+            if (random > 0.91) {
+                symbol = "●";
+                color = decorations[
+                    Math.floor(Math.random() * decorations.length)
+                ];
+            }
+
+            if (random > 0.85 && random <= 0.91) {
+                symbol = "*";
+                color = "#ffe36a";
+            }
+
+            line += `<span style="color:${color}">${symbol}</span>`;
+        }
+
+        html += line + "\n";
+    }
+
+    html +=
+        '<span style="color:#a66a3c">                         |||</span>\n' +
+        '<span style="color:#a66a3c">                         |||</span>\n';
+
+    html +=
+        '<span style="color:#e74c55">              [###]</span>  ' +
+        '<span style="color:#e7c75c">[###]</span>\n';
+
+    html +=
+        '<span style="color:#e7c75c">             [#####]</span> ' +
+        '<span style="color:#e74c55">[#####]</span>';
+
+    tree.innerHTML = html;
+}
+
+makeTree();
+
+
+// LAMPU BERKELIP-KELIP
+
+setInterval(makeTree, 1200);
+
+
+// ========================
+// EFEK SALJU
+// ========================
+
+const snow = document.getElementById("snow");
+
+for (let i = 0; i < 55; i++) {
+
+    let flake = document.createElement("span");
+
+    flake.className = "snowflake";
+    flake.textContent = Math.random() > 0.5 ? "❄" : "✦";
+
+    flake.style.left = Math.random() * 100 + "%";
+    flake.style.fontSize = (8 + Math.random() * 12) + "px";
+    flake.style.animationDuration = (5 + Math.random() * 10) + "s";
+    flake.style.animationDelay = (-Math.random() * 12) + "s";
+
+    snow.appendChild(flake);
+}
+
+
+// ========================
+// BINTANG DI LANGIT
+// ========================
+
+const canvas = document.getElementById("stars");
+const ctx = canvas.getContext("2d");
+
+let stars = [];
+
+function resize() {
+
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+
+    canvas.width = innerWidth * dpr;
+    canvas.height = innerHeight * dpr;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    stars = [];
+
+    for (let i = 0; i < 110; i++) {
+
+        stars.push({
+            x: Math.random() * innerWidth,
+            y: Math.random() * innerHeight,
+            size: Math.random() * 1.8,
+            opacity: Math.random()
+        });
+    }
+}
+
+function drawStars() {
+
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+
+    stars.forEach(star => {
+
+        ctx.fillStyle =
+            `rgba(255,255,255,${star.opacity})`;
+
+        ctx.fillRect(
+            star.x,
+            star.y,
+            star.size,
+            star.size
+        );
+
+        star.opacity += (Math.random() - 0.5) * 0.06;
+
+        star.opacity = Math.max(
+            0.2,
+            Math.min(1, star.opacity)
+        );
+    });
+
+    requestAnimationFrame(drawStars);
+}
+
+resize();
+drawStars();
+
+window.addEventListener("resize", resize);
+
+
+// ========================
+// MUSIK OTOMATIS
+// ========================
+
+const music = document.getElementById("music");
+
+music.volume = 1;
+
+function playMusic() {
+    music.play().then(() => {
+        document.removeEventListener("click", playMusic);
+
+        setTimeout(() => {
+            music.pause();
+            music.currentTime = 0;
+        }, 30000);
+    }).catch(() => {});
+}
+
+document.addEventListener("click", playMusic);
+
+</script>
+
+</body>
+</html>
